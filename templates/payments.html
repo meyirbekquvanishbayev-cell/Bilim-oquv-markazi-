@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}To‘lovlar{% endblock %}{% block heading %}To‘lovlar{% endblock %}
+{% block sub %}<p>Tushum sanasi bo‘yicha · {{ rows|length }} ta operatsiya</p>{% endblock %}
+{% block actions %}<a class="btn outline" href="{% url 'bills' %}?state=late&all=1">Qarzdorlar</a>{% if cash %}<a class="btn" href="{% url 'pay' %}">{% icon 'plus' %}To‘lov kiritish</a>{% endif %}{% endblock %}
+{% block content %}
+  <form class="filters">
+    <input name="q"
+           value="{{ request.GET.q }}"
+           placeholder="Ism yoki kvitansiya"
+           type="search">
+    <input type="month"
+           name="month"
+           aria-label="Oy"
+           value="{{ request.GET.month }}"
+           data-submit>
+    <select name="state" aria-label="Holat" data-submit><option value="">Barcha holatlar</option>{% for k,v in states %}<option value="{{ k }}" {% if k == request.GET.state %}selected{% endif %}>{{ v }}</option>{% endfor %}</select><button class="btn outline">Qidirish</button><a href="{% url 'payments' %}">Tozalash</a></form>
+  <div class="card scroll">
+    <table>
+      <tr>
+        <th>O‘quvchi</th>
+        <th>Sana</th>
+        <th>Summa</th>
+        <th>Usul</th>
+        <th>Holat</th>
+        <th>Amallar</th>
+      </tr>
+      {% for p in rows %}<tr><td><b>{{ p.allocations.all.0.bill.enrollment.student.name }}</b>
+        <small>{{ p.reference }}{% if p.previous %} · Avvalgi {{ p.previous.reference }}{% endif %}</small>
+        {% for a in p.allocations.all %}<small>{{ a.bill.enrollment.group }} · {{ a.bill.month|date:'m.Y' }} · {{ a.amount|money }}</small>{% endfor %}</td>
+        <td class="number">{{ p.day|date:'d.m.Y' }}</td>
+        <td class="number"><b>{{ p.amount|money }}</b> so‘m</td>
+        <td>{{ p.get_method_display }}</td>
+        <td><span class="tag {{ p.status }}">{{ p.get_status_display }}</span></td>
+        <td><details><summary>{% if check and p.status == "pending" %}Tekshirish{% else %}Tafsilot{% endif %}</summary>
+          <small>Kiritdi · {{ p.creator|fullname }}</small>{% if p.reviewer %}<small>Tekshirdi · {{ p.reviewer|fullname }}</small>{% endif %}<p>{{ p.note }}</p>
+          {% if check %}
+            <form class="stack" action="{% url 'review_payment' p.pk %}" method="post">
+              {% csrf_token %}
+            {% if p.status == "pending" %}<button name="action"
+                                                  value="approved"
+                                                  data-confirm="Kassa yoki bank qaydini tekshirdingizmi?"
+                                                  class="btn mini">Tasdiqlash</button><input name="note" placeholder="Rad etish sababi" maxlength="240"><button name="action" value="rejected" class="plain danger">Rad etish</button>
+{% elif p.status == "approved" %}<input name="note"
+                                        placeholder="Bekor qilish sababi"
+                                        maxlength="240"
+                                        required><button name="action"
+                                                         value="void"
+                                                         class="plain danger"
+                                                         data-confirm="To‘lovni bekor qilasizmi?">Bekor qilish</button>{% endif %}</form>{% endif %}
+  {% if p.status == "rejected" and cash %}<a href="{% url 'pay' %}?student={{ p.allocations.all.0.bill.enrollment.student_id }}&from={{ p.pk }}">Qayta kiritish</a>{% endif %}</details></td>
+</tr>{% empty %}<tr><td colspan="6" class="empty">To‘lov topilmadi.</td></tr>{% endfor %}</table></div>
+{% endblock %}

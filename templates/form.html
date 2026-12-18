@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}{{ heading }}{% endblock %}
+{% block content %}
+  <form class="card box fields" method="post">
+    {% csrf_token %}
+    {% if kind == "student" %}<p>Ota-ona ro‘yxatda yo‘q bo‘lsa, avval <a href="{% url 'add' 'guardian' %}">ota-ona qo‘shing</a>.</p><br>
+      <input id="parent-search" type="search" placeholder="Ota-onani qidirish">
+      <br>
+      <br>
+    {% endif %}
+    {{ form.as_div }}
+    <div class="actions"><button class="btn">{% icon 'check' %}Saqlash</button><a href="{% url back %}"
+                                                                                  class="btn outline">Bekor qilish</a></div>
+  </form>
+{% endblock %}

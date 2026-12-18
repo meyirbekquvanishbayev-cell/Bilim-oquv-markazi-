@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Hisoblar{% endblock %}{% block heading %}Oylik hisoblar{% endblock %}
+{% block sub %}<p>{{ rows|length }} o‘quvchi · {% if all_months %}Barcha oylar{% else %}{{ month|period }}{% endif %}</p>{% endblock %}
+{% block actions %}<a class="btn outline" href="{% querystring export=1 %}">{% icon 'download' %}Excel</a>
+{% if not all_months %}{% if director or cash %}<form method="post" action="{% url 'generate' %}">{% csrf_token %}<input type="hidden" name="month" value="{{ month|date:'Y-m' }}"><button class="btn"
+                                                                                                                                                                                           data-confirm="{{ month|period }} uchun yangi hisoblar ochilsinmi? Avval chegirmalarni tasdiqlang.">{% icon 'plus' %}Hisoblarni ochish</button></form>{% endif %}{% endif %}{% endblock %}
+{% block content %}
+  <form class="filters">
+    <input type="month"
+           name="month"
+           value="{{ month|date:'Y-m' }}"
+           aria-label="Oy"
+           {% if all_months %}disabled{% endif %}
+           data-submit>
+    <label><input type="checkbox"
+                  name="all"
+                  value="1"
+                  {% if all_months %}checked{% endif %}
+                  data-submit> Barcha oylar</label>
+    <select name="subject" aria-label="Fan" data-submit><option value="">Barcha fanlar</option>{% for k,v in subjects %}<option value="{{ k }}" {% if k == request.GET.subject %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+    <select name="group" aria-label="Guruh" data-submit>{% include "groupoptions.html" %}</select>
+    <select name="state" aria-label="Holat" data-submit><option value="">Barcha holatlar</option>{% for k,v in states.items %}<option value="{{ k }}" {% if k == request.GET.state %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+    <input type="search"
+           name="q"
+           value="{{ request.GET.q }}"
+           placeholder="Ism yoki kod"><button class="btn outline">Qidirish</button>
+  </form>
+  <div class="grid">
+    <div class="card box">
+      Hisoblangan
+      <h2>{{ total|money }} so‘m</h2>
+    </div>
+    <div class="card box">
+      Tasdiqlangan
+      <h2>{{ paid|money }} so‘m</h2>
+    </div>
+    <div class="card box">
+      Muddati o‘tgan qarz
+      <h2 class="danger">{{ debt|money }} so‘m</h2>
+    </div>
+  </div>
+  <div class="card scroll">
+    <table>
+      <tr>
+        <th>O‘quvchi va hisoblar</th>
+        <th>Haq</th>
+        <th>To‘langan</th>
+        <th>Qoldiq</th>
+        <th>Holat</th>
+        <th></th>
+      </tr>
+      {% for r in rows %}<tr><td><details><summary>{{ r.student.name }} · {{ r.student.code }}</summary>
+        {% for b in r.items %}<div class="stack"><b>{{ b.enrollment.group }} · {{ b.month|period }}</b><small>Muddat {{ b.due|uzdate }}{% if b.opening %} · Boshlang‘ich qarz{% endif %}</small><small>{{ b.reason }}</small>
+        <p class="number">{{ b.price|money }} − {{ b.discount|money }} chegirma</p>
+        <p>Qoldiq {{ b.balance|money }}</p>
+        {% if b.review and director %}<form method="post" action="{% url 'review_bill' b.pk %}">{% csrf_token %}<label>Davr uchun haq<input type="number"
+                                                                                                                                            min="0"
+                                                                                                                                            max="{{ b.amount }}"
+                                                                                                                                            name="amount"
+                                                                                                                                            value="{{ b.amount }}"
+                                                                                                                                            required></label><button class="btn mini">Tasdiqlash</button></form>{% endif %}</div>{% endfor %}</details></td>
+      <td class="number">{{ r.amount|money }}</td><td class="number">{{ r.paid|money }}</td><td class="number"><b>{{ r.remaining|money }}</b></td><td><span class="tag {{ r.state }}">{{ r.label }}</span>{% if r.late %}<small class="danger number">Qarz {{ r.late|money }}</small>{% endif %}</td>
+      <td>{% if cash and r.remaining %}<a href="{% url 'pay' %}?student={{ r.student.pk }}">To‘lov</a>{% endif %}</td></tr>{% empty %}<tr><td colspan="6" class="empty">Tanlangan shartlarga mos hisob yo‘q.</td></tr>{% endfor %}</table></div>
+{% endblock %}

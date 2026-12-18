@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block heading %}Excel import{% endblock %}{% block name %}Excel import{% endblock %}
+{% block actions %}<a class="btn outline" href="?sample=1">{% icon 'download' %}Shablon</a>{% endblock %}
+{% block content %}
+  <div class="card box stack">
+    <h2>O‘quvchilar va boshlang‘ich qarzlar</h2>
+    <p>Shablondagi ustunlar tartibini saqlang. Guruh nomi va tarif tizimdagi qiymatlarga mos kelishi kerak. Kod va telefonni matn qilib yozing. Sana uchun 2026-12-01, qarz oyi uchun 2026-12 shaklidan foydalaning.</p>
+    <p>Imtiyoz uchun study (a’lochilik) yoki family (oilaviy) deb yozing va foizini kiriting. Joriy oy uchun chegirma rahbar tasdig‘iga yuboriladi. Bo‘sh ustunlar imtiyozsiz yoki qarzsiz deb olinadi.</p>
+    <form method="post" enctype="multipart/form-data" class="actions">{% csrf_token %}<input type="file" name="file" required accept=".xlsx"><button class="btn">Tekshirish</button></form><small>XLSX · 2 MB gacha · 500 qatorgacha</small></div>
+  {% if data %}<div class="card box"><h2>{{ data|length }} qator · {{ total|money }} so‘m boshlang‘ich qarz</h2>
+    {% for error in errors %}<p class="danger">{{ error }}</p>{% endfor %}
+    {% if token %}<form method="post">{% csrf_token %}<input type="hidden" name="confirm" value="{{ token }}"><button class="btn">Tasdiqlash va saqlash</button></form>{% endif %}</div>
+    <div class="card scroll"><table><tr>{% for k in headers %}<th>{{ k }}</th>{% endfor %}</tr>{% for row in data %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</table></div>{% endif %}
+{% endblock %}

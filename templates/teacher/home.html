@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}O‘qituvchi paneli{% endblock %}
+{% block heading %}Salom, {{ user.first_name|default:user.username }}!{% endblock %}
+{% block sub %}<p>Bugun {{ lessons|length }} ta dars · {{ finished }} ta yo‘qlama tasdiqlangan</p>{% endblock %}
+{% block actions %}<a class="btn"
+                      href="{% url 'trial_add' %}">{% icon 'plus' %}Sinov darsiga yozish</a>{% endblock %}
+{% block content %}
+  <div class="stats">
+    <a class="card metric" href="{% url 'groups' %}"><div><i class="tile">{% icon 'users' %}</i>O‘quvchilarim</div><strong>{{ students_count }}</strong><small>{{ groups_count }} ta faol guruh</small></a>
+    <a class="card metric" href="{% url 'reports' %}"><div><i class="tile green">{% icon 'bars' %}</i>Oylik davomat</div><strong>{% if stats.percent != None %}{{ stats.percent }}%{% else %}—{% endif %}</strong><small>{{ stats.missed }} ta qoldirilgan dars</small></a>
+    <a class="card metric" href="{% url 'trials' %}"><div><i class="tile violet">{% icon 'trial' %}</i>Sinov darslari</div><strong>{{ trials }}</strong><small>Bugungi ishtirokchilar</small></a>
+    <a class="card metric" href="{% url 'missed' %}?state=planned"><div><i class="tile new">{% icon 'history' %}</i>Qayta darslar</div><strong>{{ makeup }}</strong><small>Bugun o‘tilishi kerak</small></a>
+  </div>
+  <div class="teacher-grid">
+    <section class="card next-class">
+      <div class="split"><b>KEYINGI DARS</b>{% if next_lesson %}<span>{{ next_lesson.day|uzdate }}</span>{% endif %}</div>
+      {% if next_lesson %}
+        <h2>{{ next_lesson.group.name }} · {{ next_lesson.group.get_subject_display }}</h2>
+        <p>{{ next_lesson.start|time:'H:i' }}{% if next_lesson.finish %} – {{ next_lesson.finish|time:'H:i' }}{% endif %} · {{ next_lesson.group.room|default:"Xona belgilanmagan" }}</p>
+        <a class="btn outline mini"
+           href="{% url 'lessons' %}?date={{ next_lesson.day|date:'Y-m-d' }}&group={{ next_lesson.group_id }}">Darsni ochish {% icon 'arrow' %}</a>
+{% else %}<h2>Yaqin 7 kunda dars yo‘q</h2><a class="btn outline mini"
+                                             href="{% url 'timetable' %}">Jadvalni ko‘rish</a>{% endif %}
+  </section>
+  <section class="card feed">
+    <div class="panel-heading"><h2>Bildirishnomalar</h2><a href="{% url 'inbox' %}">Barchasi {% icon 'arrow' %}</a></div>
+    {% for n in notices|slice:":2" %}<a href="{{ n.link }}" class="feed-item"><span class="tile{% if n.read %} excused{% endif %}">{% icon 'bell' %}</span><div><b>{{ n.title }}</b><small>{{ n.body }}</small></div></a>{% empty %}<p class="empty">Yangi xabarlar yo‘q.</p>{% endfor %}
+  </section>
+  </div>
+  <section class="card"><div class="panel-heading"><h2>Bugungi darslar</h2><a href="{% url 'timetable' %}">Haftalik jadval {% icon 'arrow' %}</a></div>
+    {% include "lessonlist.html" %}
+  </section>
+{% endblock %}

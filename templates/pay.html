@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}To‘lov kiritish{% endblock %}{% block heading %}To‘lov kiritish{% endblock %}
+{% block sub %}<p>To‘lov tekshirilganidan so‘ng qoldiq kamayadi.</p>{% endblock %}
+{% block content %}
+  <form class="card box fields">
+    <label for="student">O‘quvchi</label>
+    <select id="student" name="student" required data-submit><option value="">O‘quvchini tanlang</option>{% for s in students %}<option value="{{ s.pk }}" {% if s == student %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></form>
+  {% if student %}
+    {% if rows %}
+      <form class="card box fields" method="post">
+        {% csrf_token %}
+        <h2>Hisoblarga taqsimlash</h2>{% if previous %}<p>Oldingi yozuv · {{ previous.reference }}</p>{% endif %}
+      {% for b in rows %}<div><label for="part{{ b.pk }}">{{ b.enrollment.group }} · {{ b.month|period }} · Qoldiq {{ b.balance|money }} so‘m</label>
+        <input data-part
+               id="part{{ b.pk }}"
+               name="bill_{{ b.pk }}"
+               type="number"
+               min="1"
+               max="{{ b.balance }}"
+               placeholder="To‘lanayotgan summa">
+      </div>
+    {% endfor %}
+    {{ form.as_div }}<div class="actions"><button class="btn">Tekshiruvga yuborish</button><a href="{% url 'payments' %}">Bekor qilish</a></div></form>
+  {% else %}<p class="alert">Bu o‘quvchida to‘lovga tayyor ochiq hisob yo‘q. <a href="{% url 'bills' %}">Hisoblar</a></p>{% endif %}{% endif %}
+{% endblock %}

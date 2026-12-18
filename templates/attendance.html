@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Yo‘qlama{% endblock %}
+{% block heading %}{{ lesson.group }} · {{ lesson.group.get_subject_display }}{% endblock %}
+{% block sub %}<p>{{ lesson.day|uzdate }} · {{ lesson.start|time:'H:i' }} · {{ lesson.group.teacher|fullname }}</p>{% endblock %}
+{% block actions %}<a class="btn outline"
+                      href="{% url 'lessons' %}?date={{ lesson.day|date:'Y-m-d' }}">Darslarga qaytish</a>{% endblock %}
+{% block content %}
+  <form method="post" id="roll">
+    {% csrf_token %}
+    <input type="hidden" name="version" value="{{ lesson.version }}">
+    <div class="card topic-line">
+  <label for="topic">{% icon 'book' %} Dars mavzusi</label>
+  {% if write %}<input type="text" id="topic" name="topic" maxlength="240" value="{{ lesson.topic }}" placeholder="Bugun nima o‘tildi?">
+  {% else %}<b>{{ lesson.topic|default:"Kiritilmagan" }}</b>{% endif %}
+  {% if lesson.group.room %}<small>Xona · {{ lesson.group.room }}</small>{% endif %}
+</div>
+<section class="card">
+      <div class="panel-heading">
+        <h2>{{ rows|length }} o‘quvchi</h2>
+        <span class="tag {{ lesson.state }}">{{ lesson.get_state_display }}</span>
+      {% if write %}<button class="btn outline mini"
+                            type="button"
+                            id="all">{% icon 'check' %}Hamma keldi</button>{% endif %}</div>
+      {% for row in rows %}
+        <div class="roll-row">
+          <div class="identity"><span class="avatar">{{ row.student.initials }}</span><b>{{ row.student.name }}</b></div>
+          <div class="choices">{% for key,label in marks %}<label class="{{ key }}"><input type="radio"
+                                                                                           name="mark_{{ row.pk }}"
+                                                                                           value="{{ key }}"
+                                                                                           {% if not write %}disabled{% endif %}
+                                                                                           {% if row.mark.status == key %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div>
+        </div>{% empty %}<p class="empty">Dars sanasida faol a’zolar yo‘q.</p>{% endfor %}
+    </section>
+    {% if write %}
+      <div class="card bar">
+        {% if lesson.state == "done" %}
+          <input name="reason"
+                 placeholder="Tuzatish sababi"
+                 aria-label="Tuzatish sababi"
+                 maxlength="240">
+        {% else %}<button name="action"
+                          value="cancel"
+                          data-confirm="Darsni bekor qilasizmi?"
+                          class="plain danger">Darsni bekor qilish</button>
+          <button name="action" value="draft" class="btn outline">Qoralama</button>{% endif %}
+        <button type="button" class="btn" id="preview">Tekshirish {% icon 'arrow' %}</button>
+      </div>
+      <dialog id="confirm">
+        <h2>Yo‘qlamani tekshiring</h2>
+        <p id="summary"></p>
+        <div class="actions">
+          <button type="button"
+                  class="btn outline"
+                  id="close">Qaytish</button><button class="btn"
+                                                     name="action"
+                                                     value="done">Tasdiqlash</button>
+        </div>
+      </dialog>
+    {% endif %}
+  </form>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}O‘quvchilar{% endblock %}{% block heading %}O‘quvchilar <span class="count">{{ students|length }}</span>{% endblock %}
+{% block actions %}{% if admin %}<a class="btn outline" href="{% url 'upload' %}">Excel import</a><a class="btn" href="{% url 'add' 'student' %}">{% icon 'plus' %}O‘quvchi qo‘shish</a>{% endif %}{% endblock %}
+{% block content %}
+  <form class="filters"><input type="search"
+                               name="q"
+                               value="{{ request.GET.q }}"
+                               placeholder="Ism yoki kod bo‘yicha qidirish"><select name="group" aria-label="Guruh" data-submit>{% include "groupoptions.html" %}</select><button class="btn outline">Qidirish</button></form>
+  <div class="card scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>O‘quvchi</th>
+          <th>Guruhlar</th>
+          <th>Ota-ona</th>
+          <th>Telefon</th>
+        </tr>
+      </thead>
+      <tbody>{% for s in students %}<tr><td><a class="identity" href="{% url 'student' s.pk %}"><span class="avatar">{{ s.initials }}</span><div><b>{{ s.name }}</b><small>{{ s.code }}</small></div></a></td>
+        <td>{% for e in s.enrollments.all %}{% if not e.end or e.end >= today %}<span class="tag">{{ e.group }}</span> {% endif %}{% endfor %}</td>
+        <td>{% for g in s.guardians.all %}{{ g.name }}<br>{% empty %}—{% endfor %}</td><td>{% for g in s.guardians.all %}{{ g.phone }}<br>{% endfor %}</td></tr>{% empty %}<tr><td class="empty" colspan="4">O‘quvchi topilmadi.</td></tr>{% endfor %}</tbody></table></div>
+  {% endblock %}

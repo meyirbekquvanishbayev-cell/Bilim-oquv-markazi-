@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Chegirmalar{% endblock %}{% block heading %}Chegirmalar{% endblock %}
+{% block sub %}<p>Yangi hisobda tasdiqlangan eng katta chegirma qo‘llanadi.</p>{% endblock %}
+{% block actions %}{% if admin %}<a class="btn"
+                                    href="{% url 'add' 'discount' %}">{% icon 'plus' %}Chegirma qo‘shish</a>{% endif %}{% endblock %}
+{% block content %}
+  {% if proposals %}<section class="card box"><h2>O‘qituvchilar tavsiyalari</h2>
+  {% for r in proposals %}<div class="row"><div><b>{{ r.enrollment }}</b><p>{{ r.reason }}</p><small>{{ r.teacher|fullname }} · {{ r.created|date:"d.m.Y" }}</small></div>
+  {% if director %}<a class="btn mini" href="{% url 'decide' r.pk %}">Ko‘rib chiqish</a>{% endif %}</div>{% endfor %}</section>{% endif %}
+  <details class="card box"><summary>Oilaviy chegirmaga nomzodlar · {{ families|length }} oila</summary>{% for g in families %}<div class="row"><b>{{ g.name }}</b><span>{{ g.n }} farzand</span>{{ g.children.all|join:', ' }}</div>{% endfor %}</details>
+  <div class="card scroll">
+    <table>
+      <tr>
+        <th>O‘quvchi va guruh</th>
+        <th>Sabab</th>
+        <th>Foiz</th>
+        <th>Muddat</th>
+        <th>Tasdiq</th>
+      </tr>
+      {% for d in rows %}<tr><td>{{ d.enrollment }}</td><td>{{ d.get_kind_display }}<small>{{ d.note }}</small></td><td><b>{{ d.percent }}%</b></td><td>{{ d.start|date:'m.Y' }} – {{ d.end|date:'m.Y' }}</td>
+        <td>{% if d.approved_by %}<span class="tag full">{{ d.approved_by|fullname }}</span>{% elif director %}<form method="post" action="{% url 'approve_discount' d.pk %}">{% csrf_token %}<button class="btn mini">Tasdiqlash</button></form>{% else %}Kutilmoqda{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="empty">Chegirmalar yo‘q.</td></tr>{% endfor %}</table></div>
+{% endblock %}

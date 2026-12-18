@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+{% load ui static %}
+{% block title %}Kirish{% endblock %}
+{% block body %}
+  <div class="login">
+    <section class="blue">
+      {% include "brand.html" %}
+      <div class="art">
+        <img src="{% static 'study.svg' %}" alt="">
+        <h2>
+          O‘quv markazingiz
+          <br>
+          bir joyda
+        </h2>
+        <p>Davomat, guruhlar va to‘lovlarni bir oynadan boshqaring.</p>
+      </div>
+      <span>Bilim &nbsp; / &nbsp; O‘quv markazi</span>
+    </section>
+    <section class="auth">
+      <form method="post">
+        {% csrf_token %}
+        {% include "brand.html" %}
+        <h1>Xush kelibsiz!</h1>
+        <p>Davom etish uchun hisobingizga kiring.</p>
+        {% if form.errors %}<div class="alert error">Login yoki parol noto‘g‘ri. Qayta urinib ko‘ring.</div>{% endif %}
+        <label for="id_username">Login</label>
+        <div class="field-icon">
+          {% icon 'user' %}
+          <input id="id_username"
+                 name="username"
+                 autocomplete="username"
+                 placeholder="Loginni kiriting"
+                 value="{{ form.username.value|default:'' }}"
+                 required>
+        </div>
+        <label for="id_password">Parol</label>
+        <div class="field-icon">
+          {% icon 'lock' %}
+          <input id="id_password"
+                 name="password"
+                 autocomplete="current-password"
+                 type="password"
+                 placeholder="Parolni kiriting"
+                 required><button class="plain"
+                                  type="button"
+                                  id="reveal"
+                                  aria-label="Parolni ko‘rsatish">{% icon 'eye' %}</button>
+        </div>
+        <input type="hidden"
+               name="next"
+               value="{{ next }}"><button class="btn wide">Kirish {% icon 'arrow' %}</button>
+        {% if demo %}<div class="demo-options"><small>Sinov hisobini tanlang</small><div class="actions"><button type="button" data-login="admin" class="btn outline">{% icon 'user' %}Administrator</button><button type="button" data-login="ustoz" class="btn outline">{% icon 'cap' %}O‘qituvchi</button></div></div>{% endif %}
+      </form>
+    </section>
+  </div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Maosh{% endblock %}{% block heading %}{% if director %}O‘qituvchilar maoshi{% else %}Maoshim{% endif %}{% endblock %}
+{% block sub %}<p>{{ month|period }} · Hisoblangan summa</p>{% endblock %}
+{% block actions %}
+  <form>
+    <input type="month"
+           name="month"
+           aria-label="Oy"
+           value="{{ month|date:'Y-m' }}"
+           data-submit>
+  </form>
+{% endblock %}
+{% block content %}
+  {% if director %}<details class="card box"
+                            {% if form.errors %}open{% endif %}><summary>Stavka belgilash yoki yangilash</summary>
+  <form method="post" class="fields stack">{% csrf_token %}<p>Stavka tanlangan oydan keyingi stavkagacha amal qiladi. Bir oy uchun qayta saqlash eski stavkani yangilaydi.</p>{{ form.as_div }}<button class="btn">Saqlash</button></form></details>{% endif %}
+<div class="{% if director %}grid two{% endif %}">
+  {% for r in rows %}
+    <section class="card box stack">
+      <div class="identity"><span class="avatar">{{ r.person|initials }}</span><b>{{ r.person|fullname }}</b></div>
+      <div class="row"><span>Tasdiqlangan darslar</span><b>{{ r.lessons }}</b></div>
+      {% if r.rate %}
+        <div class="row"><span>{{ r.rate.get_mode_display }}</span><b>{% if r.rate.mode == "lesson" %}{{ r.rate.rate|money }} so‘m{% else %}{{ r.rate.rate|floatformat:'-2' }}%{% endif %}</b></div>
+        <div class="row">
+          <b>Hisoblangan maosh</b>
+          <h2>{{ r.amount|money }} so‘m</h2>
+        </div>
+  {% else %}<p>Rahbar hali bu oy uchun stavka belgilamagan.</p>{% endif %}</section>
+{% empty %}<p>O‘qituvchilar yo‘q.</p>{% endfor %}</div>
+{% endblock %}

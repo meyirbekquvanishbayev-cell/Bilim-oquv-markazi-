@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Tanaffus{% endblock %}{% block heading %}{{ entry.student.name }} · {{ entry.group }}{% endblock %}
+{% block sub %}<p>Tanaffusda o‘quvchi bu guruh yo‘qlamasiga kirmaydi. Yangi oylik hisob rahbar tekshiruviga o‘tadi.</p>{% endblock %}
+{% block content %}
+  <div class="grid two"><form method="post"
+                              class="card box fields">{% csrf_token %}<h2>Tanaffus belgilash</h2>{{ form.as_div }}
+    <div class="actions"><button class="btn">Saqlash</button><a href="{% url 'members' entry.group_id %}">Orqaga</a></div></form>
+  <div class="card box"><h2>Tanaffuslar tarixi</h2>{% for p in items %}
+    <div class="row">
+      <div>
+        <b>{{ p.start|uzdate }} – {{ p.end|uzdate }}</b>
+        <p>{{ p.note }}</p>
+      </div>
+    {% if p.end >= today %}<form action="{% url 'resume' p.pk %}" method="post">{% csrf_token %}<button class="btn mini outline" data-confirm="Tanaffusni to‘xtatasizmi?">{% if p.start > today %}Bekor qilish{% else %}Bugundan qaytarish{% endif %}</button></form>{% endif %}</div>
+  {% empty %}<p>Hali tanaffus belgilanmagan.</p>{% endfor %}</div></div>
+{% endblock %}

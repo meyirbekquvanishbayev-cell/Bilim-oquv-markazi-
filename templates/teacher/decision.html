@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Tavsiyani ko‘rish{% endblock %}{% block heading %}{{ item.enrollment }}{% endblock %}
+{% block sub %}<p>{{ item.teacher|fullname }} · {{ item.reason }}</p>{% endblock %}
+{% block content %}<form method="post" class="fields card box stack">{% csrf_token %}<p>Chegirma keyin ochiladigan hisoblarga qo‘llanadi. Mavjud hisoblar o‘zgarmaydi.</p>{{ form.as_div }}<button class="btn">Qarorni saqlash</button></form>{% endblock %}

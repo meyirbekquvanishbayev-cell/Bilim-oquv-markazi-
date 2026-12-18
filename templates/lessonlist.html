@@ -1,0 +1,10 @@
+{% load ui %}
+<div class="lessons">
+  <div class="lesson-row labels"><span>Guruh</span><span>O‘qituvchi</span><span>Vaqt</span><span>Davomat</span><span>Holat</span><span></span></div>
+  {% for l in lessons %}
+    <a class="lesson-row" href="{% url 'attendance' l.pk %}">
+      <div class="identity"><i class="tile {{ l.group.subject }}">{% icon l.group.subject %}</i><div><b>{{ l.group.name }}</b><small>{{ l.group.get_subject_display }}</small></div></div>
+      <span>{{ l.group.teacher|fullname }}</span><b>{{ l.start|time:'H:i' }}</b><span>{% if l.marked %}{{ l.attended }} / {{ l.marked }}{% else %}—{% endif %}</span>
+      <span class="tag {{ l.state }}">{{ l.get_state_display }}</span>{% icon 'right' %}</a>
+  {% empty %}<p class="empty">Bu kunga dars belgilanmagan.</p>{% endfor %}
+</div>

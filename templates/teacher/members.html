@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Guruh a’zolari{% endblock %}{% block heading %}{{ group }} · {{ group.get_subject_display }}{% endblock %}
+{% block sub %}<p>{{ group.schedule }} · {{ group.start|time:'H:i' }} · {{ group.room|default:"Xona belgilanmagan" }}</p>{% endblock %}
+{% block actions %}{% if request.GET.history %}<a class="btn outline" href="?">Joriy ro‘yxat</a>{% else %}<a class="btn outline" href="?history=1">Arxiv bilan</a>{% endif %}<a class="btn" href="{% url 'lessons' %}?group={{ group.pk }}">Yo‘qlama</a>{% endblock %}
+{% block content %}
+  <div class="card box">
+    {% for e in entries %}
+      <div class="row">
+        <div class="identity">
+          <span class="avatar">{{ e.student.initials }}</span>
+          <div><b>{% if overview %}<a href="{% url 'student' e.student_id %}">{{ e.student.name }}</a>{% else %}{{ e.student.name }}{% endif %}</b><small>{{ e.student.code }} · {{ e.start|uzdate }}{% if e.end %} – {{ e.end|uzdate }}{% endif %}</small>
+          {% if e.latest %}<small>Tavsiya · {{ e.latest.get_state_display }}</small>{% endif %}</div></div>
+          <div class="actions">
+            {% if e.end and e.end < today %}<span class="tag">Arxiv</span>{% else %}
+              {% if e.pause %}<span class="tag new">Tanaffus · {{ e.pause.end|uzdate }} gacha</span>{% endif %}
+              {% if teacher and group.teacher_id == user.pk and group.active and e.start <= today and e.latest.state != "pending" %}<a class="btn outline mini" href="{% url 'recommend' e.pk %}">{% icon 'percent' %}Tavsiya</a>{% endif %}
+              {% if teacher or admin %}<a class="btn outline mini"
+                                          href="{% url 'pause' e.pk %}">Tanaffus</a>{% endif %}
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}<p class="empty">A’zolar yo‘q.</p>{% endfor %}</div>{% endblock %}

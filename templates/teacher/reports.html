@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Hisobotlar{% endblock %}{% block heading %}Oylik hisobot{% endblock %}
+{% block sub %}<p>{{ month|period }} · Tasdiqlangan darslar bo‘yicha</p>{% endblock %}
+{% block actions %}
+  <form class="actions">
+    <input type="month"
+           aria-label="Oy"
+           value="{{ month|date:'Y-m' }}"
+           name="month"
+           data-submit><select name="group"
+                               data-submit
+                               aria-label="Guruh">{% include "groupoptions.html" %}</select>
+  </form>
+{% endblock %}
+{% block content %}
+  <div class="stats">
+    <div class="card metric">
+      <div>O‘tilgan darslar</div>
+      <strong>{{ lessons|length }}</strong>
+    </div>
+    <div class="card metric"><div>Davomat</div><strong>{% if stats.percent != None %}{{ stats.percent }}%{% else %}—{% endif %}</strong></div>
+    <div class="card metric">
+      <div>Kechikishlar</div>
+      <strong>{{ stats.late }}</strong>
+    </div>
+    <div class="card metric">
+      <div>Qoldirilgan darslar</div>
+      <strong>{{ stats.missed }}</strong>
+    </div>
+  </div>
+  <div class="grid two">
+    <section class="card box">
+      <h2>Guruhlar bo‘yicha</h2>
+      {% for row in by_group %}
+        <div class="stack report">
+          <div class="split"><b>{{ row.group__name }} · {{ row.n }} ta dars</b><span>{{ row.rate }}%</span></div>
+          <progress value="{{ row.rate }}"
+                    max="100"></progress><small>{{ row.total }} qayddan {{ row.present }} tasi qatnashgan</small>
+        </div>
+{% empty %}<p>Ma’lumot yo‘q.</p>{% endfor %}</section>
+<section class="card box">
+  <h2>Dars mavzulari</h2>
+  {% for l in lessons %}<div class="row"><div><a href="{% url 'attendance' l.pk %}">{{ l.topic|default:'Mavzu kiritilmagan' }}</a><small>{{ l.group }} · {{ l.day|uzdate }} · {{ l.start|time:'H:i' }}</small></div>{% icon 'right' %}</div>
+{% empty %}<p>O‘tilgan darslar yo‘q.</p>{% endfor %}</section></div>
+{% endblock %}

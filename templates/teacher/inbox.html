@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Bildirishnomalar{% endblock %}{% block heading %}Bildirishnomalar{% endblock %}
+{% block sub %}<p>{{ unread }} ta o‘qilmagan xabar</p>{% endblock %}
+{% block actions %}{% if unread %}<form method="post">{% csrf_token %}<button class="btn outline">{% icon 'check' %}Barchasini o‘qilgan deb belgilash</button></form>{% endif %}{% endblock %}
+{% block content %}
+  <section class="card feed">
+    {% for n in rows %}<a class="feed-item" href="{{ n.link }}"><span class="tile {% if n.read %}excused{% endif %}">{% icon 'bell' %}</span><div><b>{{ n.title }}</b><p>{{ n.body }}</p><small>{{ n.created|date:'d.m.Y · H:i' }}</small></div>{% if not n.read %}<span class="tag done">Yangi</span>{% endif %}</a>
+  {% empty %}<p class="empty">Hozircha bildirishnomalar yo‘q.</p>{% endfor %}
+</section>
+{% endblock %}

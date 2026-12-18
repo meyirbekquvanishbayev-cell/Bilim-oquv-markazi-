@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Davomat{% endblock %}
+{% block heading %}Davomat{% endblock %}
+{% block sub %}<p>Darsni tanlang va yo‘qlamani belgilang.</p>{% endblock %}
+{% block actions %}{% if admin %}<a href="{% url 'add' 'lesson' %}"
+                                    class="btn">{% icon 'plus' %}Dars qo‘shish</a>{% endif %}{% endblock %}
+{% block content %}
+  <form class="filters">
+    <div class="actions">
+      <a class="btn outline back"
+         aria-label="Oldingi kun"
+         href="?date={{ prev|date:'Y-m-d' }}&group={{ selected }}">{% icon 'right' %}</a>
+      <input type="date"
+             name="date"
+             aria-label="Dars kuni"
+             value="{{ day|date:'Y-m-d' }}"
+             data-submit>
+      <a class="btn outline"
+         aria-label="Keyingi kun"
+         href="?date={{ after|date:'Y-m-d' }}&group={{ selected }}">{% icon 'right' %}</a>
+    </div>
+    <select aria-label="Guruh" name="group" data-submit>{% include "groupoptions.html" %}</select><a class="btn outline" href="{% url 'lessons' %}">Bugun</a></form>
+  <section class="card"><div class="panel-heading"><h2>{{ day|uzdate }}</h2><span>{{ lessons|length }} ta dars</span></div>{% include "lessonlist.html" %}</section>
+{% endblock %}

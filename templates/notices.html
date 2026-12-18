@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Telegram{% endblock %}{% block heading %}Telegram xabarlari{% endblock %}
+{% block actions %}<a href="{% url 'add' 'guardian' %}"
+                      class="btn">{% icon 'plus' %}Ota-ona qo‘shish</a>{% endblock %}
+{% block content %}
+  {% if not configured or demo %}<div class="alert info">Bot ulanmagan. Sinov rejimida haqiqiy xabarlar yuborilmaydi.</div>{% endif %}
+  {% if url %}<div class="alert">Bir martalik ulanish havolasi 20 daqiqa amal qiladi. Uni faqat tekshirilgan ota-onaga bering.<br><b>{{ url }}</b></div>{% endif %}
+  <details class="card box"
+           {% if request.GET.errors %}open{% endif %}><summary>Xabarlar tarixi · oxirgi 100 ta</summary>
+    <div class="actions"><a class="btn mini outline"
+                            href="?errors=1">Muammoli xabarlar</a><a href="?">Barchasi</a></div>
+  {% for n in notices %}<div class="row"><div><b>{{ n.guardian.name|default:'Ota-ona biriktirilmagan' }}</b><small>{{ n.created|date:'d.m.Y H:i' }}</small>{{ n.body|linebreaksbr }}</div><span class="tag {{ n.status }}">{{ n.get_status_display }}</span></div>{% empty %}<p>Hali xabar yo‘q.</p>{% endfor %}</details>
+  <form class="filters">
+    <input name="q"
+           type="search"
+           value="{{ request.GET.q }}"
+           placeholder="Ota-ona ismi"><button class="btn outline">Qidirish</button>
+  </form>
+  <div class="card box">
+    {% for g in guardians %}<div class="row"><div><b>{{ g.name }} · {{ g.phone }}</b><small>{{ g.children.all|join:', ' }}</small></div>
+      <form class="actions" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="guardian" value="{{ g.pk }}">
+      {% if g.chat %}<span class="tag done">Ulangan</span>{% else %}<a class="plain"
+                                                                       aria-label="Tahrirlash"
+                                                                       href="{% url 'edit' 'guardian' g.pk %}">{% icon 'edit' %}</a>
+      {% if g.pending_chat %}Chat {{ g.pending_chat }}<button class="btn mini"
+                                                              name="action"
+                                                              value="approve"
+                                                              data-confirm="Ota-onani alohida tekshirdingizmi?">Tasdiqlash</button>{% elif configured and not demo %}<button class="btn mini outline" name="action" value="invite">Havola yaratish</button>{% else %}<span class="tag">Ulanmagan</span>{% endif %}{% endif %}
+  {% if g.chat or g.pending_chat or g.invite_hash %}<button class="plain danger"
+                                                            name="action"
+                                                            value="unlink"
+                                                            data-confirm="Ulanish bekor qilinsinmi?">Uzish</button>{% endif %}</form></div>
+{% empty %}<p class="empty">Ota-ona topilmadi.</p>{% endfor %}</div>
+{% endblock %}

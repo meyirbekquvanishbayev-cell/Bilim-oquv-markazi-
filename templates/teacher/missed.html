@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Qoldirilgan darslar{% endblock %}{% block heading %}Qoldirilgan darslar{% endblock %}
+{% block sub %}<p>Qayta darsni belgilash avvalgi yo‘qlama natijasini o‘zgartirmaydi.</p>{% endblock %}
+{% block content %}
+  <form class="filters">
+    <select name="group" aria-label="Guruh" data-submit>{% include "groupoptions.html" %}</select>
+    <select name="state" aria-label="Qayta dars" data-submit><option value="">Barchasi</option><option value="new" {% if request.GET.state == 'new' %}selected{% endif %}>Belgilanmagan</option><option value="planned"
+                                                                                                                                                                                                        {% if request.GET.state == 'planned' %}selected{% endif %}>Rejalangan</option><option value="done" {% if request.GET.state == 'done' %}selected{% endif %}>Qayta o‘tildi</option></select></form>
+  <div class="card box">
+    {% for m in rows %}
+      <div class="row">
+        <div>
+          <b>{{ m.enrollment.student.name }}</b><small>{{ m.lesson.group }} · {{ m.lesson.day|uzdate }} · {{ m.lesson.start|time:'H:i' }} · {{ m.get_status_display }}</small>
+          {% if m.lesson.topic %}<p>{{ m.lesson.topic }}</p>{% endif %}
+        {% if m.makeup_day %}<span class="tag {% if m.made_up %}done{% else %}new{% endif %}">{% if m.made_up %}Qayta o‘tildi{% else %}Rejalangan{% endif %} · {{ m.makeup_day|uzdate }} {{ m.makeup_time|time:'H:i' }}</span>{% endif %}</div>
+        {% if teacher or admin %}<details><summary>{% if m.makeup_day %}Qayta darsni tahrirlash{% else %}Qayta dars belgilash{% endif %}</summary>
+        <form class="stack" action="{% url 'makeup' m.pk %}" method="post">
+          {% csrf_token %}
+          <div class="actions">
+            <input name="day"
+                   aria-label="Qayta dars kuni"
+                   type="date"
+                   min="{{ m.lesson.day|date:'Y-m-d' }}"
+                   value="{{ m.makeup_day|date:'Y-m-d' }}"
+                   required>
+            <input type="time"
+                   name="time"
+                   aria-label="Vaqt"
+                   value="{{ m.makeup_time|time:'H:i' }}"
+                   required>
+          </div>
+          <div><label><input type="checkbox"
+                             name="complete"
+                             {% if m.made_up %}checked{% endif %}> Qayta o‘tildi</label></div>
+          <div class="actions"><button class="btn mini">Saqlash</button>{% if m.makeup_day %}<button class="plain danger" name="action" value="cancel" formnovalidate>Rejani bekor qilish</button>{% endif %}</div>
+        </form>
+        </details>
+    {% endif %}
+  </div>
+{% empty %}<p class="empty">Qoldirilgan darslar topilmadi.</p>{% endfor %}</div>
+{% endblock %}

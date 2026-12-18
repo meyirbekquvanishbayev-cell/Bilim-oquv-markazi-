@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Profil{% endblock %}{% block heading %}Shaxsiy kabinet{% endblock %}
+{% block sub %}<p>{{ user.username }} · {{ role_name }}</p>{% endblock %}
+{% block content %}
+  <div class="grid two">
+    <form method="post" class="card box fields">{% csrf_token %}<h2>Shaxsiy ma’lumotlar</h2>{{ profile.as_div }}<button class="btn" name="action" value="profile">Saqlash</button></form>
+    <form method="post" class="card box fields">{% csrf_token %}<h2>Parolni o‘zgartirish</h2>{{ password.as_div }}<button class="btn" name="action" value="password">Parolni yangilash</button></form>
+  </div>
+{% endblock %}

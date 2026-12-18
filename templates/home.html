@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Bosh sahifa{% endblock %}
+{% block heading %}Umumiy ko‘rinish{% endblock %}
+{% block sub %}<p>O‘quv markazining asosiy ko‘rsatkichlari</p>{% endblock %}
+{% block actions %}{% if cash %}<a class="btn" href="{% url 'pay' %}">{% icon 'plus' %}To‘lov kiritish</a>{% elif admin %}<a class="btn" href="{% url 'add' 'student' %}">{% icon 'plus' %}O‘quvchi qo‘shish</a>{% endif %}{% endblock %}
+{% block content %}
+  <div class="stats {% if not finance %}two{% endif %}">
+    <a class="card metric" href="{% url 'students' %}"><div><i class="tile">{% icon 'users' %}</i>Faol o‘quvchilar</div><strong>{{ student_count }}</strong><small>{{ group_count }} ta faol guruh</small></a>
+    <a class="card metric" href="{% url 'lessons' %}"><div><i class="tile green">{% icon 'cal' %}</i>Bugungi davomat</div><strong>{% if percent != None %}{{ percent }}%{% else %}—{% endif %}</strong><small>{{ recorded }} nafardan {{ attended }} nafari keldi</small></a>
+    {% if finance %}
+      <a class="card metric"
+         href="{% url 'payments' %}?month={{ today|date:'Y-m' }}&state=approved"><div><i class="tile violet">{% icon 'wallet' %}</i>Oylik tushum</div><strong>{{ income|money }} <em>so‘m</em></strong><small>{{ pending }} ta to‘lov tekshiruvda</small></a>
+      <a class="card metric" href="{% url 'bills' %}?state=late&all=1"><div><i class="tile red">{% icon 'alert' %}</i>Qarzdorlar</div><strong>{{ debtor_count }}</strong><small>{{ debt|money }} so‘m qarz</small></a>
+    {% endif %}
+  </div>
+  <div class="{% if finance %}charts{% endif %}">
+    <section class="card chart">
+      <div class="panel-heading">
+        <h2>Davomat dinamikasi</h2>
+        <form><select name="span" data-submit aria-label="Davr"><option value="7">7 kun</option><option value="14" {% if span == 14 %}selected{% endif %}>14 kun</option></select></form></div>
+      {{ chart|json_script:'series' }}
+      <div id="graph" aria-label="Kunlik davomat foizi"></div>
+    </section>
+  {% if finance %}<section class="card chart"><div class="panel-heading"><h2>Oylik hisoblar</h2><a href="{% url 'bills' %}">{% icon 'arrow' %}</a></div>
+    <div class="distribution">
+      <div class="ring"
+           style="--f:{% widthratio full total 100 %}%;
+                  --p:{% widthratio partial total 100 %}%"
+           data-total="{{ total }}"><div><strong>{{ total }}</strong><small>Jami hisob</small></div></div>
+      <div class="legend">
+        <a href="{% url 'bills' %}?state=full"><i></i>Yopilgan<b>{{ full }}</b></a>
+        <a href="{% url 'bills' %}?state=partial"><i></i>Qisman<b>{{ partial }}</b></a>
+        <a href="{% url 'bills' %}?state=unpaid"><i></i>To‘lanmagan<b>{{ unpaid }}</b></a>
+      </div>
+    </div>
+  </section>
+{% endif %}
+</div>
+<section class="card"><div class="panel-heading"><h2>Bugungi darslar <span class="count">{{ lessons|length }}</span></h2><a href="{% url 'lessons' %}">Barchasi {% icon 'arrow' %}</a></div>
+  {% include "lessonlist.html" with lessons=lessons|slice:":6" %}
+</section>
+{% endblock %}

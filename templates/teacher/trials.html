@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Sinov darslari{% endblock %}{% block heading %}Sinov darslari{% endblock %}
+{% block sub %}<p>Birinchi tashrifdan guruhga qabul qilishgacha.</p>{% endblock %}
+{% block actions %}{% if teacher or admin %}<a class="btn"
+                                               href="{% url 'trial_add' %}">{% icon 'plus' %}Sinovga yozish</a>{% endif %}{% endblock %}
+{% block content %}
+  <form class="filters"><select name="state" aria-label="Natija" data-submit><option value="">Barcha natijalar</option>{% for k,v in states %}<option value="{{ k }}" {% if request.GET.state == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></form>
+  <div class="card box">
+    {% for t in rows %}
+      <div class="row">
+        <div>
+          <b>{{ t.name }}</b><small>{{ t.group }} · {{ t.day|uzdate }} · {{ t.group.start|time:'H:i' }}</small>
+          <p>{{ t.note }}</p>
+        </div>
+        {% if t.enrollment %}<span class="tag done">Kursga qabul qilindi · {{ t.enrollment.student.code }}</span>{% else %}
+          <div class="actions">
+            {% if teacher or admin %}
+              <form class="actions" method="post" action="{% url 'trial_result' t.pk %}">
+                {% csrf_token %}
+                <select aria-label="Natija" name="state">{% for k,v in states %}<option value="{{ k }}" {% if t.state == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+                <button class="btn mini outline">Saqlash</button></form>{% else %}<span class="tag">{{ t.get_state_display }}</span>{% endif %}
+            {% if admin and t.state == "joined" %}<a href="{% url 'trial_join' t.pk %}"
+                                                     class="btn mini">Guruhga qabul qilish</a>{% endif %}
+          </div>
+        {% endif %}
+      </div>
+{% empty %}<p class="empty">Bu ro‘yxatda sinov darslari yo‘q.</p>{% endfor %}</div>
+{% endblock %}

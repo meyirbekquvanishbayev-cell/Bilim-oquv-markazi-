@@ -1,0 +1,2 @@
+<option value="">Barcha guruhlar</option>{% for g in groups %}<option value="{{ g.pk }}"
+                                                                      {% if selected == g.pk|stringformat:"s" %}selected{% endif %}>{{ g.name }}</option>{% endfor %}

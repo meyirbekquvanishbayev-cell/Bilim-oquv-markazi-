@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Dars jadvali{% endblock %}
+{% block heading %}Dars jadvali{% endblock %}
+{% block sub %}<p>{{ first|uzdate }} – {{ last|uzdate }}</p>{% endblock %}
+{% block actions %}
+  <a class="btn outline back"
+     href="?date={{ prev|date:'Y-m-d' }}"
+     aria-label="Oldingi hafta">{% icon 'right' %}</a>
+  <a class="btn outline" href="{% url 'timetable' %}">Shu hafta</a>
+  <a class="btn outline"
+     href="?date={{ after|date:'Y-m-d' }}"
+     aria-label="Keyingi hafta">{% icon 'right' %}</a>
+{% endblock %}
+{% block content %}
+  <div class="card box">
+    {% for slot in slots %}
+      <div class="day-row {% if slot.day == today %}current-day{% endif %}">
+        <a class="calendar-day"
+           href="{% url 'lessons' %}?date={{ slot.day|date:'Y-m-d' }}">{{ slot.name }}<strong>{{ slot.day|date:"d" }}</strong></a>
+        <div class="slots">
+          {% for l in slot.rows %}
+            <a href="{% if l.pk %}{% url 'attendance' l.pk %}{% else %}{% url 'lessons' %}?date={{ slot.day|date:'Y-m-d' }}&group={{ l.group_id }}{% endif %}"
+               class="slot {{ l.group.subject }} {% if l.state == 'cancel' %}cancelled{% endif %}">
+              <b>{{ l.start|time:'H:i' }}{% if l.finish %} – {{ l.finish|time:'H:i' }}{% endif %}</b>
+              <div>{{ l.group }} · {{ l.group.get_subject_display }}</div>
+              <small>{{ l.group.room|default:"Xona belgilanmagan" }} · {{ l.get_state_display }}</small>
+              {% if overview %}<small>{{ l.group.teacher|fullname }}</small>{% endif %}
+            </a>
+          {% endfor %}
+          {% for t in slot.trials %}<a class="slot trial" href="{% url 'trials' %}"><b>Sinov · {{ t.group.start|time:'H:i' }}</b><div>{{ t.name }}</div><small>{{ t.group }} · {{ t.get_state_display }}</small></a>{% endfor %}
+          {% for m in slot.makeups %}<a class="slot trial" href="{% url 'missed' %}"><b>Qayta dars · {{ m.makeup_time|time:'H:i' }}</b><div>{{ m.enrollment.student.name }}</div><small>{{ m.lesson.group }}{% if m.made_up %} · O‘tildi{% endif %}</small></a>{% endfor %}
+          {% if not slot.rows and not slot.trials and not slot.makeups %}<small>Dars yo‘q</small>{% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

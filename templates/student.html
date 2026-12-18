@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}{{ student.name }}{% endblock %}{% block heading %}{{ student.name }}{% endblock %}
+{% block sub %}<p>{{ student.code }}</p>{% endblock %}
+{% block actions %}{% if admin %}<a class="btn outline" href="{% url 'edit' 'student' student.pk %}">Tahrirlash</a><a class="btn" href="{% url 'enroll' student.pk %}">Guruhga qo‘shish</a>{% endif %}{% endblock %}
+{% block content %}
+  <div class="grid two">
+    <div class="card box"><h2>Guruhlar</h2>{% for e in entries %}<div class="row"><div><b>{{ e.group }}</b><small>{{ e.start|uzdate }} — {% if e.end %}{{ e.end|uzdate }}{% else %}davom etmoqda{% endif %}</small></div>{% if admin %}<a href="{% url 'end' student.pk e.pk %}">Muddat</a>{% endif %}</div>{% empty %}Guruhga biriktirilmagan.{% endfor %}</div>
+    <div class="card box"><h2>Ota-onalar</h2>{% for g in student.guardians.all %}<div class="row">{{ g.name }} · {{ g.phone }}<span class="tag {% if g.chat %}done{% endif %}">{% if g.chat %}Ulangan{% else %}Ulanmagan{% endif %}</span></div>{% empty %}Ota-ona qo‘shilmagan.{% endfor %}</div>
+    {% if finance %}<div class="card box"><h2>To‘lovlar</h2>{% for b in bills %}<div class="row"><div>{{ b.enrollment.group }} · {{ b.month|period }}<small>{{ b.reason }}</small></div><b>{{ b.balance|money }} so‘m qoldi</b></div>{% empty %}Hisob yo‘q.{% endfor %}{% if cash %}<a class="btn" href="{% url 'pay' %}?student={{ student.pk }}">To‘lov kiritish</a>{% endif %}</div>{% endif %}
+    <div class="card box"><h2>Davomat tarixi</h2>{% for m in history %}<div class="row">{{ m.lesson.day|uzdate }} · {{ m.lesson.group }}<span class="tag {{ m.status }}">{{ m.get_status_display }}</span></div>{% empty %}Davomat yo‘q.{% endfor %}</div></div>
+{% endblock %}

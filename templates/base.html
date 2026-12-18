@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+{% load ui %}
+{% block title %}{% block name %}Bilim{% endblock %}{% endblock %}
+{% block body %}
+  <button id="shade" aria-label="Menyuni yopish"></button>
+  <aside id="rail">
+    <a href="{% url 'home' %}">{% include "brand.html" %}</a>
+    <nav>
+      {% if academic %}<h4>Asosiy</h4>
+        {% if teacher and not overview %}<a href="{% url 'teacher_home' %}" {% if section == 'teacher_home' %}class="active"{% endif %}>{% icon 'home' %}Bosh sahifa</a>{% endif %}
+        {% if overview %}<a href="{% url 'home' %}"
+                            {% if section == 'home' %}class="active"{% endif %}>{% icon 'home' %}Bosh sahifa</a>{% endif %}
+        <a href="{% url 'timetable' %}" {% if section == 'timetable' %}class="active"{% endif %}>{% icon 'calendar' %}Dars jadvali</a>
+        <a href="{% url 'lessons' %}"
+           {% if section == 'lessons' or section == 'attendance' %}class="active"{% endif %}>{% icon 'cal' %}Davomat</a>
+        <a href="{% url 'groups' %}"
+           {% if section == 'groups' or section == 'members' or section == 'pause' or section == 'recommend' %}class="active"{% endif %}>{% icon 'book' %}Guruhlar{% if not overview %}im{% endif %}</a>
+        {% if overview %}<a href="{% url 'students' %}"
+                            {% if section == 'students' or section == 'student' %}class="active"{% endif %}>{% icon 'cap' %}O‘quvchilar</a>{% endif %}
+        <a href="{% url 'trials' %}" {% if section == 'trials' or section == 'trial_add' %}class="active"{% endif %}>{% icon 'trial' %}Sinov darslari</a>
+        <a href="{% url 'missed' %}" {% if section == 'missed' %}class="active"{% endif %}>{% icon 'history' %}Qoldirilgan darslar</a>
+        <a href="{% url 'reports' %}" {% if section == 'reports' %}class="active"{% endif %}>{% icon 'bars' %}Hisobotlar</a>
+      {% endif %}
+      {% if finance or overview %}<h4>Moliya</h4>{% endif %}
+      {% if finance %}
+        <a href="{% url 'payments' %}"
+           {% if section == 'payments' or section == 'pay' %}class="active"{% endif %}>{% icon 'wallet' %}To‘lovlar</a>
+        <a href="{% url 'bills' %}"
+           {% if section == 'bills' %}class="active"{% endif %}>{% icon 'bars' %}Hisoblar</a>
+      {% endif %}
+      {% if teacher or director %}<a href="{% url 'salaries' %}" {% if section == 'salaries' %}class="active"{% endif %}>{% icon 'wallet' %}{% if director %}Maoshlar{% else %}Maoshim{% endif %}</a>{% endif %}
+      {% if overview %}
+        <a href="{% url 'discounts' %}"
+           {% if section == 'discounts' %}class="active"{% endif %}>{% icon 'percent' %}Chegirmalar</a>
+        <h4>Boshqaruv</h4>
+        {% if admin %}
+          <a href="{% url 'notices' %}"
+             {% if section == 'notices' %}class="active"{% endif %}>{% icon 'send' %}Telegram</a>
+          <a href="{% url 'staff' %}"
+             {% if section == 'staff' %}class="active"{% endif %}>{% icon 'users' %}Xodimlar</a>
+        {% endif %}
+        <a href="{% url 'journal' %}"
+           {% if section == 'journal' %}class="active"{% endif %}>{% icon 'history' %}Amallar tarixi</a>
+      {% endif %}
+      {% if academic %}<a href="{% url 'inbox' %}" {% if section == 'inbox' %}class="active"{% endif %}>{% icon 'bell' %}Bildirishnomalar</a>{% endif %}
+      <a href="{% url 'profile' %}" {% if section == 'profile' %}class="active"{% endif %}>{% icon 'user' %}Profil</a>
+    </nav>
+    <form action="{% url 'logout' %}"
+          method="post"
+          class="signout">{% csrf_token %}<button class="plain">{% icon 'logout' %}Chiqish</button></form>
+  </aside>
+  <div class="workspace">
+    <header>
+      <button id="hamburger" class="plain" aria-label="Menyu">{% icon 'menu' %}</button>
+      <div class="date">{% icon 'cal' %}{{ today|uzdate }}</div>
+      <div class="right">{% if demo %}<span class="tag demo">Sinov rejimi</span>{% endif %}
+        {% if academic %}<a href="{% url 'inbox' %}" class="bell" aria-label="Bildirishnomalar">{% icon 'bell' %}{% if unread %}<b>{{ unread }}</b>{% endif %}</a>{% endif %}
+        <a class="identity account" href="{% url 'profile' %}">
+          <span class="avatar">{{ user|initials }}</span>
+          <div><b>{{ user|fullname }}</b><small>{{ role_name }}</small></div>
+        </a>
+      </div>
+    </header>
+    <main>
+      {% for m in messages %}<div role="status" class="alert {{ m.tags }}">{{ m }}</div>{% endfor %}
+      <div class="titlebar"><div><h1>{% block heading %}{{ heading }}{% endblock %}</h1>{% block sub %}{% endblock %}</div><div class="actions">{% block actions %}{% endblock %}</div></div>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Amallar tarixi{% endblock %}{% block heading %}Amallar tarixi{% endblock %}
+{% block sub %}<p>Oxirgi 200 ta o‘zgarish</p>{% endblock %}
+{% block content %}<div class="card box">{% for a in rows %}<div class="row"><div><b>{{ a.event }}</b><small>{{ a.actor|fullname }} · {{ a.created|date:'d.m.Y H:i' }}</small><p>{{ a.details }}</p></div></div>{% empty %}<p class="empty">Amallar hali yo‘q.</p>{% endfor %}</div>{% endblock %}

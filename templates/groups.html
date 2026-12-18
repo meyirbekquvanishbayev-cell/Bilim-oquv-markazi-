@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Guruhlar{% endblock %}{% block heading %}Guruhlar{% endblock %}
+{% block actions %}{% if admin %}<a href="{% url 'add' 'group' %}"
+                                    class="btn">{% icon 'plus' %}Guruh qo‘shish</a>{% endif %}{% endblock %}
+{% block content %}
+  <div class="filters"><a class="btn {% if request.GET.subject %}outline{% endif %}" href="?">Barchasi</a>{% for key,name in subjects %}<a class="btn {% if request.GET.subject != key %}outline{% endif %}"
+                                                                                                                                           href="?subject={{ key }}">{% icon key %}{{ name }}</a>{% endfor %}</div>
+  <div class="grid">
+    {% for g in groups %}
+      <section class="card box stack">
+        <div class="identity"><i class="tile {{ g.subject }}">{% icon g.subject %}</i><div><b>{{ g.name }}</b><small>{{ g.get_subject_display }}{% if not g.active %} · Arxiv{% endif %}</small></div>
+          {% if admin %}
+            <a style="margin-left:auto"
+               aria-label="Tahrirlash"
+               href="{% url 'edit' 'group' g.pk %}">{% icon 'edit' %}</a>
+          {% endif %}
+        </div>
+        <div>
+          <p>{{ g.teacher|fullname }}</p>
+          <p>{{ g.schedule }} <b> · {{ g.start|time:'H:i' }}</b></p>
+        {% if overview %}<p>{{ g.fee|money }} so‘m / oy</p>{% endif %}</div>
+        {% if g.room %}<p>Xona · {{ g.room }}</p>{% endif %}
+        <div class="split"><a href="{% url 'members' g.pk %}">{{ g.size }} o‘quvchi</a><a class="btn outline mini" href="{% url 'lessons' %}?group={{ g.pk }}">Darslar {% icon 'arrow' %}</a></div>
+      </section>{% empty %}<p>Guruh topilmadi.</p>{% endfor %}</div>{% endblock %}

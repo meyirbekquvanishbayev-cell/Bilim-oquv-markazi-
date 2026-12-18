@@ -1,0 +1,15 @@
+{% load static ui %}
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{% block title %}Bilim{% endblock %} · O‘quv markazi</title>
+    <link rel="icon" href="{% static 'logo.svg' %}">
+    <link rel="stylesheet" href="{% static 'site.css' %}">
+    <script src="{% static 'site.js' %}" defer></script>
+  </head>
+  <body>
+    {% block body %}{% endblock %}
+  </body>
+</html>

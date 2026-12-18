@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block name %}Xodimlar{% endblock %}{% block heading %}Xodimlar{% endblock %}
+{% block actions %}<a class="btn"
+                      href="{% url 'add' 'staff' %}">{% icon 'plus' %}Xodim qo‘shish</a>{% endblock %}
+{% block content %}
+  <div class="card box">
+    {% for u in staff_list %}
+      <div class="row"><div class="identity"><span class="avatar">{{ u|initials }}</span><div><b>{{ u|fullname }}</b><small>{{ u.username }}{% if not u.is_active %} · Faol emas{% endif %}</small></div></div><div>{% for g in u.groups.all %}<span class="tag">{{ g.name }}</span> {% endfor %}</div>
+        {% if u != user and not u.is_staff %}<a href="{% url 'edit' 'staff' u.pk %}">Tahrirlash</a>{% else %}<small>Himoyalangan</small>{% endif %}</div>{% endfor %}</div>{% endblock %}
